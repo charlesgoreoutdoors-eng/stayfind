@@ -1,18 +1,26 @@
 import { createClient } from "@supabase/supabase-js";
+import { authedUser, unauthorized } from "../../../lib/usage";
+
+// The caller is identified from their Supabase access token (Authorization
+// header), never from the request body. The service-role key is still used so
+// RLS on sequence_steps can't get in the way, so every write below is scoped to
+// the authenticated user's id.
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
 
 export async function POST(request) {
   try {
-    const { name, userId, steps, sequenceId } = await request.json();
+    const caller = await authedUser(request);
+    if (!caller) return unauthorized();
+    const userId = caller.user.id;
 
-    if (!userId || !name || !steps?.length) {
+    const { name, steps, sequenceId } = await request.json();
+
+    if (!name?.trim() || !steps?.length) {
       return Response.json({ error: "Missing required fields" }, { status: 400 });
     }
-
-    // Use service role to bypass any RLS issues on sequence_steps
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    );
 
     let seqId = sequenceId;
 
@@ -26,13 +34,18 @@ export async function POST(request) {
       if (error) throw new Error("Failed to create sequence: " + error.message);
       seqId = data.id;
     } else {
-      // Update existing
-      const { error } = await supabase
+      // Update existing — only if it belongs to the caller. Checking the
+      // returned row (not just the filter) stops us from going on to delete
+      // another user's steps when the update matched nothing.
+      const { data: updated, error } = await supabase
         .from("sequences")
         .update({ name: name.trim() })
         .eq("id", seqId)
-        .eq("user_id", userId); // security check
+        .eq("user_id", userId)
+        .select("id")
+        .maybeSingle();
       if (error) throw new Error("Failed to update sequence: " + error.message);
+      if (!updated) return Response.json({ error: "Sequence not found" }, { status: 404 });
 
       // Delete old steps
       const { error: delError } = await supabase
