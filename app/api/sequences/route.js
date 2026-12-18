@@ -120,7 +120,7 @@ export async function POST(request) {
 
     let sent = 0;
     const tokenCache = {};     // user_id -> access token
-    const labelCache = {};     // user_id -> StayFind label_id
+    const labelCache = {};     // user_id -> Dapples label_id
     const signatureCache = {}; // user_id -> email_signature html
 
     for (const job of dueJobs) {
@@ -258,7 +258,7 @@ async function checkForReply(hotelEmail, accessToken, labelId) {
       }
     }
 
-    // Auto-label incoming replies with StayFind label
+    // Auto-label incoming replies with Dapples label
     if (messages.length > 0 && labelId) {
       await Promise.allSettled(messages.map(m => applyLabel(accessToken, m.id, labelId)));
     }
@@ -319,7 +319,7 @@ async function checkForBounces(userId, accessToken, labelId, supabase) {
           .update({ email_bounced: true })
           .ilike("email", bouncedEmail);
 
-        // Label the bounce notification with the StayFind label
+        // Label the bounce notification with the Dapples label
         if (labelId) {
           await applyLabel(accessToken, msg.id, labelId).catch(() => {});
         }
