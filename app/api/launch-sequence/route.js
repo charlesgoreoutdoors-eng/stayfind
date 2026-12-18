@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { authedUser, unauthorized } from "../../../lib/usage";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -7,10 +8,40 @@ const supabase = createClient(
 
 export async function POST(request) {
   try {
-    const { sequenceId, hotels, userId, skipAlreadyContacted } = await request.json();
+    // Identify the caller from their access token, never from the body.
+    const caller = await authedUser(request);
+    if (!caller) return unauthorized();
+    const userId = caller.user.id;
 
-    if (!sequenceId || !hotels?.length || !userId) {
+    const { sequenceId, hotels: requested, skipAlreadyContacted } = await request.json();
+
+    if (!sequenceId || !requested?.length) {
       return Response.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    // The sequence must belong to the caller.
+    const { data: seq } = await supabase
+      .from("sequences")
+      .select("id")
+      .eq("id", sequenceId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!seq) return Response.json({ error: "Sequence not found" }, { status: 404 });
+
+    // Re-load the hotels from the caller's own lists rather than trusting the
+    // emails/contacts sent by the browser. Only the ids are taken from the body.
+    const requestedIds = [...new Set(requested.map(h => h?.id).filter(Boolean))];
+    if (requestedIds.length === 0) {
+      return Response.json({ error: "No valid hotels selected" }, { status: 400 });
+    }
+    const { data: hotels, error: hotelsError } = await supabase
+      .from("list_hotels")
+      .select("id, name, email, hunter_contacts")
+      .eq("user_id", userId)
+      .in("id", requestedIds);
+    if (hotelsError) throw hotelsError;
+    if (!hotels?.length) {
+      return Response.json({ error: "No hotels with email addresses found." }, { status: 400 });
     }
 
     // Verify step 1 exists

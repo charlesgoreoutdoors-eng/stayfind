@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from "re
 import { supabase } from "../../../lib/supabase";
 import { useAuth } from "../../../lib/auth";
 import { useGmail } from "../../../lib/useGmail";
+import { authFetch } from "../../../lib/authFetch";
 
 const DELAY_OPTIONS = [
   { value: 1, label: "1 day later" },
@@ -368,12 +369,11 @@ export default function SequenceBuilderPage() {
     setSaving(true);
     setError("");
     try {
-      const res = await fetch("/api/save-sequence", {
+      const res = await authFetch("/api/save-sequence", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: form.name.trim(),
-          userId: user.id,
           sequenceId: isNew ? null : activeSeq.id,
           steps: form.steps.map(st => ({
             stepNumber: st.stepNumber,
@@ -414,14 +414,14 @@ export default function SequenceBuilderPage() {
 
       if (hotels.length === 0) { alert("No hotels with email addresses found."); setLaunching(false); return; }
 
-      const res = await fetch("/api/launch-sequence", {
+      const res = await authFetch("/api/launch-sequence", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // List launches skip hotels already targeted by this flow — the API
         // re-checks this itself rather than trusting the client, so a stale
         // modal or a second launch can't double-queue a hotel. Picking a
         // single hotel by name is an explicit choice, so it's never skipped.
-        body: JSON.stringify({ sequenceId: launchModal.id, hotels, gmailToken, userId: user.id, skipAlreadyContacted: mode === "list" }),
+        body: JSON.stringify({ sequenceId: launchModal.id, hotels, gmailToken, skipAlreadyContacted: mode === "list" }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Launch failed");
