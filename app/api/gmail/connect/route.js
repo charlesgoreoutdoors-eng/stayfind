@@ -1,26 +1,11 @@
 import { requireUser, exchangeCodeForTokens, gmailAdmin } from "../../../../lib/gmailServer";
 import { google } from "googleapis";
-
-const LABEL_NAME = "StayFind";
+import { getOrCreateLabel as findOrCreateLabel } from "../../../../lib/gmailLabel";
 
 async function getOrCreateLabel(accessToken) {
   const oauth2Client = new google.auth.OAuth2();
   oauth2Client.setCredentials({ access_token: accessToken });
-  const gmail = google.gmail({ version: "v1", auth: oauth2Client });
-
-  const listRes = await gmail.users.labels.list({ userId: "me" });
-  const existing = (listRes.data.labels || []).find(l => l.name === LABEL_NAME);
-  if (existing) return existing.id;
-
-  const createRes = await gmail.users.labels.create({
-    userId: "me",
-    requestBody: {
-      name: LABEL_NAME,
-      labelListVisibility: "labelShow",
-      messageListVisibility: "show",
-    },
-  });
-  return createRes.data.id;
+  return findOrCreateLabel(google.gmail({ version: "v1", auth: oauth2Client }));
 }
 
 // Called by the client after the OAuth popup returns an authorization code.
@@ -49,7 +34,7 @@ export async function POST(request) {
       email = udata.email || "";
     } catch {}
 
-    // Create (or find) the StayFind label in Gmail
+    // Create (or find) the Dapples label in Gmail
     let labelId = null;
     try {
       labelId = await getOrCreateLabel(tokens.access_token);

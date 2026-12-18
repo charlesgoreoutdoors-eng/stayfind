@@ -6,15 +6,15 @@ product
 
 ## Users
 
-Solo content creators and travel influencers managing hotel brand partnerships. They work alone or as a micro-business, juggling outreach, follow-ups, and relationship tracking across many properties. They open StayFind when they're in "work mode" — not casually browsing, but actively trying to move deals forward. Time is limited; cognitive overhead is the enemy.
+Solo content creators and travel influencers managing hotel brand partnerships. They work alone or as a micro-business, juggling outreach, follow-ups, and relationship tracking across many properties. They open Dapples when they're in "work mode" — not casually browsing, but actively trying to move deals forward. Time is limited; cognitive overhead is the enemy.
 
 ## Product Purpose
 
-StayFind is a hotel outreach platform: find hotels via Google Places, build targeted lists, send personalised email sequences, and track replies — all from one place. Success is a booked collab stay. Every feature exists to shorten the distance between "found this hotel" and "confirmed partnership."
+Dapples is a hotel outreach platform: find hotels via Google Places, build targeted lists, send personalised email sequences, and track replies — all from one place. Success is a booked collab stay. Every feature exists to shorten the distance between "found this hotel" and "confirmed partnership."
 
 ## Brand Personality
 
-Warm · Trusted · Premium. StayFind feels like a senior creative partner who happens to be a great organiser — calm, confident, never flustered. It doesn't shout. It shows up, does the work, and makes the creator look professional.
+Warm · Trusted · Premium. Dapples feels like a senior creative partner who happens to be a great organiser — calm, confident, never flustered. It doesn't shout. It shows up, does the work, and makes the creator look professional.
 
 ## Anti-references
 

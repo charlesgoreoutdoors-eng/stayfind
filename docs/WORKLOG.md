@@ -13,6 +13,17 @@ Two-sided marketplace: **hotels** ↔ **travel creators**.
 
 ---
 
+## 2026-12 — Rebrand cleanup
+
+### StayFind → Dapples (`lib/gmailLabel.js`)
+- Gmail label is now **Dapples**. Shared `getOrCreateLabel` renames an existing "StayFind" label in
+  place (same label id), so old threads and stored `gmail_accounts.label_id` keep working.
+- Inbox (`app/api/messages`) lists threads by label **id**, not `label:<name>`.
+- Package name, PRODUCT.md copy updated. Old `stayfind-ix81.vercel.app` refs lived only in the
+  debug `test-*` routes, which are deleted in PR #3.
+
+---
+
 ## 2026-11 — Billing, monitoring, plan limits, legal (mobile batch)
 
 ### Stripe billing — dormant until env vars set (`lib/stripe.js`, `app/api/stripe/`, `docs/STRIPE_SETUP.md`)
